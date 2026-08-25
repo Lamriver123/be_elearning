@@ -276,6 +276,29 @@ export class ExamsController {
     return this.examsService.confirmExcelImport(req.user.id, confirmDto);
   }
 
+  @Post(':examId/start')
+  @Roles(Role.STUDENT)
+  @ApiOperation({ summary: 'Bắt đầu làm bài thi' })
+  startExam(
+    @Req() req: AuthenticatedRequest,
+    @Param('classId') classId: string,
+    @Param('examId') examId: string,
+  ) {
+    return this.examsService.startExam(req.user.id, classId, examId);
+  }
+
+  @Post(':examId/auto-save')
+  @Roles(Role.STUDENT)
+  @ApiOperation({ summary: 'Lưu tạm đáp án' })
+  autoSaveExam(
+    @Req() req: AuthenticatedRequest,
+    @Param('classId') classId: string,
+    @Param('examId') examId: string,
+    @Body() data: any,
+  ) {
+    return this.examsService.autoSaveExam(req.user.id, classId, examId, data);
+  }
+
   @Post(':examId/submit')
   @Roles(Role.STUDENT)
   @ApiOperation({ summary: 'Nộp bài thi' })

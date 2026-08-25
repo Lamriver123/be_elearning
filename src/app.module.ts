@@ -11,6 +11,7 @@ import { ChatModule } from './modules/chat/chat.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ScheduleModule } from '@nestjs/schedule';
 import { validate } from './config/env.validation.js';
 
 @Module({
@@ -33,6 +34,7 @@ import { validate } from './config/env.validation.js';
         },
       }),
     }),
+    ScheduleModule.forRoot(),
     AuthModule, AiModule, ClassesModule, UsersModule, ExamsModule, FlashcardsModule, ChatModule, NotificationsModule],
   controllers: [AppController],
   providers: [AppService],

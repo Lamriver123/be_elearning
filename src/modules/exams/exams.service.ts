@@ -18,6 +18,7 @@ import { Role } from '../users/entities/user.entity.js';
 import { CloudinaryService } from '../../common/cloudinary/cloudinary.service.js';
 
 import { StudentAnswer } from './entities/student-answer.entity.js';
+import { StudentExamAttempt } from './entities/student-exam-attempt.entity.js';
 import { SubmitAnswerDto } from './dto/submit-answer.dto.js';
 import { GradeAnswerDto } from './dto/grade-answer.dto.js';
 
@@ -38,6 +39,8 @@ export class ExamsService {
     private fileRepository: Repository<ExamFile>,
     @InjectRepository(StudentAnswer)
     private studentAnswerRepository: Repository<StudentAnswer>,
+    @InjectRepository(StudentExamAttempt)
+    private examAttemptRepository: Repository<StudentExamAttempt>,
     private cloudinaryService: CloudinaryService,
   ) {}
 
@@ -260,9 +263,6 @@ export class ExamsService {
       throw new NotFoundException(EXAM_MESSAGES.NOT_FOUND);
     }
 
-    if (exam.status !== ExamStatus.DRAFT) {
-      throw new BadRequestException(EXAM_MESSAGES.ONLY_DRAFT_CAN_BE_UPDATED);
-    }
 
     const section = this.sectionRepository.create({
       ...createSectionDto,
@@ -314,9 +314,6 @@ export class ExamsService {
       throw new NotFoundException('Không tìm thấy phần thi hoặc không có quyền');
     }
 
-    if (section.exam.status !== ExamStatus.DRAFT) {
-      throw new BadRequestException(EXAM_MESSAGES.ONLY_DRAFT_CAN_BE_UPDATED);
-    }
 
     const { options, ...questionData } = createQuestionDto;
     
@@ -582,6 +579,55 @@ export class ExamsService {
     return { message: 'Import từ Excel thành công' };
   }
 
+  async startExam(studentId: string, classId: string, examId: string) {
+    const examClass = await this.examClassRepository.findOne({
+      where: { class: { id: classId }, exam: { id: examId } },
+      relations: { exam: true },
+    });
+
+    if (!examClass || examClass.exam.status !== ExamStatus.PUBLISHED) {
+      throw new NotFoundException('Không tìm thấy bài thi hoặc bài thi chưa mở');
+    }
+
+    let attempt = await this.examAttemptRepository.findOne({
+      where: { student: { id: studentId }, examClass: { id: examClass.id } },
+    });
+
+    if (!attempt) {
+      attempt = this.examAttemptRepository.create({
+        student: { id: studentId },
+        examClass: { id: examClass.id },
+        startTime: new Date(),
+        isSubmitted: false,
+        autoSavedAnswers: {},
+      });
+      await this.examAttemptRepository.save(attempt);
+    }
+
+    return {
+      startTime: attempt.startTime,
+      isSubmitted: attempt.isSubmitted,
+      autoSavedAnswers: attempt.autoSavedAnswers || {},
+    };
+  }
+
+  async autoSaveExam(studentId: string, classId: string, examId: string, data: any) {
+    const examClass = await this.examClassRepository.findOne({
+      where: { class: { id: classId }, exam: { id: examId } },
+    });
+    if (!examClass) return { success: false };
+
+    const attempt = await this.examAttemptRepository.findOne({
+      where: { student: { id: studentId }, examClass: { id: examClass.id } },
+    });
+
+    if (!attempt || attempt.isSubmitted) return { success: false };
+
+    attempt.autoSavedAnswers = data;
+    await this.examAttemptRepository.save(attempt);
+    return { success: true };
+  }
+
   async submitExam(studentId: string, classId: string, examId: string, submitDto: SubmitAnswerDto) {
     const examClass = await this.examClassRepository.findOne({
       where: { class: { id: classId }, exam: { id: examId } },
@@ -595,6 +641,16 @@ export class ExamsService {
     const examClassId = examClass.id;
     const { answers } = submitDto;
     
+    // Mark attempt as submitted
+    const attempt = await this.examAttemptRepository.findOne({
+      where: { student: { id: studentId }, examClass: { id: examClassId } },
+    });
+    if (attempt) {
+      attempt.isSubmitted = true;
+      attempt.autoSavedAnswers = {}; // Clear to save space
+      await this.examAttemptRepository.save(attempt);
+    }
+
     // Xóa các câu trả lời cũ nếu có (cho phép nộp lại hoặc nộp lần đầu tùy logic)
     await this.studentAnswerRepository.delete({
       examClass: { id: examClassId },

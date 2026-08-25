@@ -35,6 +35,9 @@ export class ExamClass {
   @Column({ type: 'timestamp', name: 'end_time', nullable: true })
   endTime: Date;
 
+  @Column({ type: 'boolean', name: 'is_deadline_processed', default: false })
+  isDeadlineProcessed: boolean;
+
   @OneToMany(() => StudentAnswer, (answer) => answer.examClass)
   studentAnswers: StudentAnswer[];
 }
