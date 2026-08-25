@@ -1,0 +1,16 @@
+name: Keep Awake Cron
+
+on:
+  schedule:
+    # Chạy mỗi 14 phút một lần (Render sẽ sleep sau 15 phút không hoạt động)
+    - cron: '*/14 * * * *'
+  workflow_dispatch: # Cho phép kích hoạt thủ công từ GitHub UI
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Backend Endpoint
+        # Thay thế URL bên dưới bằng URL Backend của bạn trên Render sau khi deploy
+        run: |
+          curl -sS "https://api.commonshub.io.vn/api/ping"
