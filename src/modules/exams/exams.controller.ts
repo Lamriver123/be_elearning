@@ -13,7 +13,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ExamsService } from './exams.service.js';
+import { ExamsUseCases } from './application/exams.use-cases.js';
 import { CreateExamDto, AssignExamDto } from './dto/create-exam.dto.js';
 import { UpdateExamDto } from './dto/update-exam.dto.js';
 import { CreateSectionDto } from './dto/create-section.dto.js';
@@ -27,7 +27,7 @@ import { FilePurpose } from './entities/exam.enums.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
-import { Role } from '../users/entities/user.entity.js';
+import { Role } from '../users/domain/user.enums.js';
 import type { AuthenticatedRequest } from '../../common/types/request.types.js';
 import {
   ApiBearerAuth,
@@ -42,7 +42,7 @@ import {
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Controller('classes/:classId/exams')
 export class ExamsController {
-  constructor(private readonly examsService: ExamsService) {}
+  constructor(private readonly examsUseCases: ExamsUseCases) {}
 
   @Post()
   @Roles(Role.TEACHER)
@@ -53,14 +53,18 @@ export class ExamsController {
     @Param('classId') classId: string,
     @Body() createExamDto: CreateExamDto,
   ) {
-    return this.examsService.createExam(req.user.id, classId, createExamDto);
+    return this.examsUseCases.createExam(req.user.id, classId, createExamDto);
   }
 
   @Get()
   @ApiOperation({ summary: 'Lấy danh sách đề thi của lớp' })
   @ApiResponse({ status: 200, description: 'Danh sách đề thi' })
   findAll(@Req() req: AuthenticatedRequest, @Param('classId') classId: string) {
-    return this.examsService.getExamsByClass(classId, req.user.role, req.user.id);
+    return this.examsUseCases.getExamsByClass(
+      classId,
+      req.user.role,
+      req.user.id,
+    );
   }
 
   @Get(':examId')
@@ -71,7 +75,7 @@ export class ExamsController {
     @Param('classId') classId: string,
     @Param('examId') examId: string,
   ) {
-    return this.examsService.getExamDetail(examId, classId, req.user.role);
+    return this.examsUseCases.getExamDetail(examId, classId, req.user.role);
   }
 
   @Patch(':examId')
@@ -83,7 +87,7 @@ export class ExamsController {
     @Param('examId') examId: string,
     @Body() updateExamDto: UpdateExamDto,
   ) {
-    return this.examsService.updateExam(req.user.id, examId, updateExamDto);
+    return this.examsUseCases.updateExam(req.user.id, examId, updateExamDto);
   }
 
   @Delete(':examId')
@@ -91,7 +95,7 @@ export class ExamsController {
   @ApiOperation({ summary: 'Xóa đề thi (khi DRAFT) (Chỉ Teacher)' })
   @ApiResponse({ status: 200, description: 'Xóa thành công' })
   remove(@Req() req: AuthenticatedRequest, @Param('examId') examId: string) {
-    return this.examsService.deleteExam(req.user.id, examId);
+    return this.examsUseCases.deleteExam(req.user.id, examId);
   }
 
   @Patch(':examId/publish')
@@ -99,7 +103,7 @@ export class ExamsController {
   @ApiOperation({ summary: 'Xuất bản đề thi (DRAFT -> PUBLISHED)' })
   @ApiResponse({ status: 200, description: 'Xuất bản thành công' })
   publish(@Req() req: AuthenticatedRequest, @Param('examId') examId: string) {
-    return this.examsService.publishExam(req.user.id, examId);
+    return this.examsUseCases.publishExam(req.user.id, examId);
   }
 
   @Post(':examId/assign')
@@ -111,7 +115,7 @@ export class ExamsController {
     @Param('examId') examId: string,
     @Body() assignDto: AssignExamDto,
   ) {
-    return this.examsService.assignToClass(req.user.id, examId, assignDto);
+    return this.examsUseCases.assignToClass(req.user.id, examId, assignDto);
   }
 
   @Post(':examId/sections')
@@ -123,7 +127,7 @@ export class ExamsController {
     @Param('examId') examId: string,
     @Body() createSectionDto: CreateSectionDto,
   ) {
-    return this.examsService.addSection(req.user.id, examId, createSectionDto);
+    return this.examsUseCases.addSection(req.user.id, examId, createSectionDto);
   }
 
   @Patch(':examId/sections/:sectionId')
@@ -136,7 +140,12 @@ export class ExamsController {
     @Param('sectionId') sectionId: string,
     @Body() updateSectionDto: UpdateSectionDto,
   ) {
-    return this.examsService.updateSection(req.user.id, examId, sectionId, updateSectionDto);
+    return this.examsUseCases.updateSection(
+      req.user.id,
+      examId,
+      sectionId,
+      updateSectionDto,
+    );
   }
 
   @Delete(':examId/sections/:sectionId')
@@ -148,7 +157,7 @@ export class ExamsController {
     @Param('examId') examId: string,
     @Param('sectionId') sectionId: string,
   ) {
-    return this.examsService.deleteSection(req.user.id, examId, sectionId);
+    return this.examsUseCases.deleteSection(req.user.id, examId, sectionId);
   }
 
   @Post(':examId/sections/:sectionId/questions')
@@ -161,7 +170,12 @@ export class ExamsController {
     @Param('sectionId') sectionId: string,
     @Body() createQuestionDto: CreateQuestionDto,
   ) {
-    return this.examsService.addQuestion(req.user.id, examId, sectionId, createQuestionDto);
+    return this.examsUseCases.addQuestion(
+      req.user.id,
+      examId,
+      sectionId,
+      createQuestionDto,
+    );
   }
 
   @Patch(':examId/sections/:sectionId/questions/:questionId')
@@ -175,7 +189,13 @@ export class ExamsController {
     @Param('questionId') questionId: string,
     @Body() updateQuestionDto: UpdateQuestionDto,
   ) {
-    return this.examsService.updateQuestion(req.user.id, examId, sectionId, questionId, updateQuestionDto);
+    return this.examsUseCases.updateQuestion(
+      req.user.id,
+      examId,
+      sectionId,
+      questionId,
+      updateQuestionDto,
+    );
   }
 
   @Delete(':examId/sections/:sectionId/questions/:questionId')
@@ -188,7 +208,12 @@ export class ExamsController {
     @Param('sectionId') sectionId: string,
     @Param('questionId') questionId: string,
   ) {
-    return this.examsService.deleteQuestion(req.user.id, examId, sectionId, questionId);
+    return this.examsUseCases.deleteQuestion(
+      req.user.id,
+      examId,
+      sectionId,
+      questionId,
+    );
   }
 
   @Post(':examId/files')
@@ -208,7 +233,7 @@ export class ExamsController {
     if (!file) {
       throw new BadRequestException('File is required');
     }
-    return this.examsService.uploadExamFile(
+    return this.examsUseCases.uploadExamFile(
       req.user.id,
       examId,
       file,
@@ -227,7 +252,7 @@ export class ExamsController {
     @Param('examId') examId: string,
     @Param('fileId') fileId: string,
   ) {
-    return this.examsService.deleteExamFile(req.user.id, examId, fileId);
+    return this.examsUseCases.deleteExamFile(req.user.id, examId, fileId);
   }
 
   @Post(':examId/upload-audio')
@@ -246,7 +271,7 @@ export class ExamsController {
     }
     // We can reuse examsService but let's just make it upload directly or add a small helper in ExamsService
     // Wait, ExamsService has this.cloudinaryService.uploadFile
-    const url = await this.examsService.uploadStudentAudio(examId, file);
+    const url = await this.examsUseCases.uploadStudentAudio(examId, file);
     return { url };
   }
 
@@ -256,13 +281,11 @@ export class ExamsController {
   @ApiConsumes('multipart/form-data')
   @ApiOperation({ summary: 'Preview import đề thi từ Excel' })
   @ApiResponse({ status: 200, description: 'Trả về dữ liệu JSON để review' })
-  previewExcel(
-    @UploadedFile() file: Express.Multer.File,
-  ) {
+  previewExcel(@UploadedFile() file: Express.Multer.File) {
     if (!file) {
       throw new BadRequestException('File is required');
     }
-    return this.examsService.parseExcelImport(file);
+    return this.examsUseCases.parseExcelImport(file);
   }
 
   @Post('import/excel/confirm')
@@ -273,7 +296,7 @@ export class ExamsController {
     @Req() req: AuthenticatedRequest,
     @Body() confirmDto: ConfirmExcelImportDto,
   ) {
-    return this.examsService.confirmExcelImport(req.user.id, confirmDto);
+    return this.examsUseCases.confirmExcelImport(req.user.id, confirmDto);
   }
 
   @Post(':examId/start')
@@ -284,7 +307,7 @@ export class ExamsController {
     @Param('classId') classId: string,
     @Param('examId') examId: string,
   ) {
-    return this.examsService.startExam(req.user.id, classId, examId);
+    return this.examsUseCases.startExam(req.user.id, classId, examId);
   }
 
   @Post(':examId/auto-save')
@@ -294,9 +317,9 @@ export class ExamsController {
     @Req() req: AuthenticatedRequest,
     @Param('classId') classId: string,
     @Param('examId') examId: string,
-    @Body() data: any,
+    @Body() data: Record<string, unknown>,
   ) {
-    return this.examsService.autoSaveExam(req.user.id, classId, examId, data);
+    return this.examsUseCases.autoSaveExam(req.user.id, classId, examId, data);
   }
 
   @Post(':examId/submit')
@@ -309,7 +332,12 @@ export class ExamsController {
     @Param('examId') examId: string,
     @Body() submitDto: SubmitAnswerDto,
   ) {
-    return this.examsService.submitExam(req.user.id, classId, examId, submitDto);
+    return this.examsUseCases.submitExam(
+      req.user.id,
+      classId,
+      examId,
+      submitDto,
+    );
   }
 
   @Post(':examId/grade/:studentId')
@@ -323,7 +351,13 @@ export class ExamsController {
     @Param('studentId') studentId: string,
     @Body() gradeDto: GradeAnswerDto,
   ) {
-    return this.examsService.gradeExam(req.user.id, classId, examId, studentId, gradeDto);
+    return this.examsUseCases.gradeExam(
+      req.user.id,
+      classId,
+      examId,
+      studentId,
+      gradeDto,
+    );
   }
 
   @Get(':examId/submissions')
@@ -335,7 +369,7 @@ export class ExamsController {
     @Param('classId') classId: string,
     @Param('examId') examId: string,
   ) {
-    return this.examsService.getExamSubmissions(classId, examId, req.user.id);
+    return this.examsUseCases.getExamSubmissions(classId, examId, req.user.id);
   }
 
   @Get(':examId/results/:studentId')
@@ -349,8 +383,10 @@ export class ExamsController {
   ) {
     // Nếu là student thì chỉ được xem của chính mình
     if (req.user.role === Role.STUDENT && req.user.id !== studentId) {
-      throw new BadRequestException('Bạn chỉ có thể xem kết quả của chính mình');
+      throw new BadRequestException(
+        'Bạn chỉ có thể xem kết quả của chính mình',
+      );
     }
-    return this.examsService.getExamResult(classId, examId, studentId);
+    return this.examsUseCases.getExamResult(classId, examId, studentId);
   }
 }

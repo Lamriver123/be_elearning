@@ -30,7 +30,7 @@ export class StudentExamAttempt {
   isSubmitted: boolean;
 
   @Column({ type: 'jsonb', nullable: true })
-  autoSavedAnswers: Record<string, any>;
+  autoSavedAnswers: Record<string, unknown>;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;

@@ -8,13 +8,9 @@ import {
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity.js';
 import { Class } from './class.entity.js';
+import { MemberStatus } from '../domain/member-status.js';
 
-export enum MemberStatus {
-  PENDING = 'PENDING',
-  APPROVED = 'APPROVED',
-  REJECTED = 'REJECTED',
-  INVITED = 'INVITED',
-}
+export { MemberStatus } from '../domain/member-status.js';
 
 @Entity('class_members')
 export class ClassMember {

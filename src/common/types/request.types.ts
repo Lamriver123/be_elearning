@@ -1,6 +1,13 @@
 import { Request } from 'express';
-import { User } from '../../modules/users/entities/user.entity.js';
+import { Role } from '../../modules/users/domain/user.enums.js';
+
+export type AuthenticatedUser = {
+  id: string;
+  email: string;
+  role: Role;
+  isActive: boolean;
+};
 
 export interface AuthenticatedRequest extends Request {
-  user: User;
+  user: AuthenticatedUser;
 }

@@ -8,7 +8,7 @@ import {
   IsDateString,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Gender, Role } from '../../users/entities/user.entity.js';
+import { Gender, Role } from '../../users/domain/user.enums.js';
 
 export class RegisterDto {
   @ApiProperty({

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty } from 'class-validator';
-import { MemberStatus } from '../entities/class-member.entity.js';
+import { MemberStatus } from '../domain/member-status.js';
 
 export class ApproveMemberDto {
   @ApiProperty({

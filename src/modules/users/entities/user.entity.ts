@@ -7,17 +7,9 @@ import {
 } from 'typeorm';
 import { Class } from '../../classes/entities/class.entity.js';
 import { ClassMember } from '../../classes/entities/class-member.entity.js';
+import { Gender, Role } from '../domain/user.enums.js';
 
-export enum Role {
-  TEACHER = 'TEACHER',
-  STUDENT = 'STUDENT',
-}
-
-export enum Gender {
-  MALE = 'MALE',
-  FEMALE = 'FEMALE',
-  OTHER = 'OTHER',
-}
+export { Gender, Role } from '../domain/user.enums.js';
 
 @Entity('users')
 export class User {

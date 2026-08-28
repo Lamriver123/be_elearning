@@ -17,7 +17,9 @@ export class Question {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => ExamSection, (section) => section.questions, { onDelete: 'CASCADE' })
+  @ManyToOne(() => ExamSection, (section) => section.questions, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'section_id' })
   section: ExamSection;
 

@@ -1,7 +1,24 @@
-import { Controller, Get, Patch, Post, Body, UseGuards, Req, UseInterceptors, UploadedFile } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Patch,
+  Post,
+  Body,
+  UseGuards,
+  Req,
+  UseInterceptors,
+  UploadedFile,
+} from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiConsumes, ApiBody } from '@nestjs/swagger';
-import { UsersService } from './users.service.js';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiConsumes,
+  ApiBody,
+} from '@nestjs/swagger';
+import { UsersUseCases } from './application/users.use-cases.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
@@ -12,13 +29,13 @@ import type { AuthenticatedRequest } from '../../common/types/request.types.js';
 @UseGuards(JwtAuthGuard)
 @ApiBearerAuth('JWT-auth')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly usersUseCases: UsersUseCases) {}
 
   @Get('me')
   @ApiOperation({ summary: 'Lấy thông tin cá nhân' })
   @ApiResponse({ status: 200, description: 'Trả về thông tin user' })
   async getProfile(@Req() req: AuthenticatedRequest) {
-    return this.usersService.getProfile(req.user.id);
+    return this.usersUseCases.getProfile(req.user.id);
   }
 
   @Patch('me')
@@ -28,18 +45,21 @@ export class UsersController {
     @Req() req: AuthenticatedRequest,
     @Body() updateProfileDto: UpdateProfileDto,
   ) {
-    return this.usersService.updateProfile(req.user.id, updateProfileDto);
+    return this.usersUseCases.updateProfile(req.user.id, updateProfileDto);
   }
 
   @Patch('me/password')
   @ApiOperation({ summary: 'Đổi mật khẩu' })
   @ApiResponse({ status: 200, description: 'Đổi mật khẩu thành công' })
-  @ApiResponse({ status: 400, description: 'Mật khẩu hiện tại không chính xác' })
+  @ApiResponse({
+    status: 400,
+    description: 'Mật khẩu hiện tại không chính xác',
+  })
   async changePassword(
     @Req() req: AuthenticatedRequest,
     @Body() changePasswordDto: ChangePasswordDto,
   ) {
-    return this.usersService.changePassword(req.user.id, changePasswordDto);
+    return this.usersUseCases.changePassword(req.user.id, changePasswordDto);
   }
 
   @Post('me/avatar')
@@ -62,6 +82,6 @@ export class UsersController {
     @Req() req: AuthenticatedRequest,
     @UploadedFile() file: Express.Multer.File,
   ) {
-    return this.usersService.uploadAvatar(req.user.id, file);
+    return this.usersUseCases.uploadAvatar(req.user.id, file);
   }
 }

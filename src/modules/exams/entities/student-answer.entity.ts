@@ -16,11 +16,15 @@ export class StudentAnswer {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => ExamClass, (examClass) => examClass.studentAnswers, { onDelete: 'CASCADE' })
+  @ManyToOne(() => ExamClass, (examClass) => examClass.studentAnswers, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'exam_class_id' })
   examClass: ExamClass;
 
-  @ManyToOne(() => Question, (question) => question.studentAnswers, { onDelete: 'CASCADE' })
+  @ManyToOne(() => Question, (question) => question.studentAnswers, {
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({ name: 'question_id' })
   question: Question;
 
@@ -28,7 +32,10 @@ export class StudentAnswer {
   @JoinColumn({ name: 'student_id' })
   student: User;
 
-  @ManyToOne(() => QuestionOption, (option) => option.studentAnswers, { onDelete: 'SET NULL', nullable: true })
+  @ManyToOne(() => QuestionOption, (option) => option.studentAnswers, {
+    onDelete: 'SET NULL',
+    nullable: true,
+  })
   @JoinColumn({ name: 'selected_option_id' })
   selectedOption: QuestionOption;
 

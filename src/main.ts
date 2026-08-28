@@ -2,7 +2,6 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { ConfigService } from '@nestjs/config';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import dns from 'node:dns';
 
@@ -11,7 +10,6 @@ dns.setDefaultResultOrder('ipv4first');
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const configService = app.get(ConfigService);
 
   // Enable CORS
   app.enableCors({
@@ -38,7 +36,9 @@ async function bootstrap() {
   // Swagger configuration
   const config = new DocumentBuilder()
     .setTitle('E-Learning API')
-    .setDescription('API hệ thống học tiếng Anh trực tuyến - Xác thực & Quản lý người dùng')
+    .setDescription(
+      'API hệ thống học tiếng Anh trực tuyến - Xác thực & Quản lý người dùng',
+    )
     .setVersion('1.0')
     .addBearerAuth(
       {
@@ -68,6 +68,8 @@ async function bootstrap() {
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
   console.log(`🚀 Application is running on: http://localhost:${port}/api`);
-  console.log(`📚 Swagger docs available at: http://localhost:${port}/api/docs`);
+  console.log(
+    `📚 Swagger docs available at: http://localhost:${port}/api/docs`,
+  );
 }
-bootstrap();
+void bootstrap();

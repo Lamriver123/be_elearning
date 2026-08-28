@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { ClassesUseCases } from './application/classes.use-cases.js';
 import { ClassesController } from './classes.controller';
-import { ClassesService } from './classes.service';
 
 describe('ClassesController', () => {
   let controller: ClassesController;
@@ -8,7 +8,12 @@ describe('ClassesController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ClassesController],
-      providers: [ClassesService],
+      providers: [
+        {
+          provide: ClassesUseCases,
+          useValue: {},
+        },
+      ],
     }).compile();
 
     controller = module.get<ClassesController>(ClassesController);

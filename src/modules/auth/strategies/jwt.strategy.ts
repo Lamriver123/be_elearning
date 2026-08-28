@@ -1,10 +1,9 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
-import { InjectRepository } from '@nestjs/typeorm';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { Repository } from 'typeorm';
-import { User } from '../../users/entities/user.entity.js';
+import { AUTH_USERS_REPOSITORY } from '../domain/auth-users.repository.js';
+import type { AuthUsersRepositoryPort } from '../domain/auth-users.repository.js';
 
 export interface JwtPayload {
   sub: string;
@@ -16,8 +15,8 @@ export interface JwtPayload {
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     configService: ConfigService,
-    @InjectRepository(User)
-    private usersRepository: Repository<User>,
+    @Inject(AUTH_USERS_REPOSITORY)
+    private readonly usersRepository: AuthUsersRepositoryPort,
   ) {
     const secretOrKey = configService.get<string>('JWT_SECRET');
     if (!secretOrKey) {
@@ -31,9 +30,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: JwtPayload) {
-    const user = await this.usersRepository.findOne({
-      where: { id: payload.sub },
-    });
+    const user = await this.usersRepository.findById(payload.sub);
 
     if (!user) {
       throw new UnauthorizedException('Người dùng không tồn tại');

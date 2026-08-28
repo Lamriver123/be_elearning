@@ -20,7 +20,10 @@ export class EmailService {
   }
 
   async sendOtpEmail(to: string, otp: string, userName: string): Promise<void> {
-    const from = this.configService.get<string>('MAIL_FROM', 'E-Learning <noreply@elearning.com>');
+    const from = this.configService.get<string>(
+      'MAIL_FROM',
+      'E-Learning <noreply@elearning.com>',
+    );
 
     const htmlContent = `
     <!DOCTYPE html>

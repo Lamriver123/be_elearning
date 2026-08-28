@@ -1,6 +1,12 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsString, IsOptional, IsEnum, IsDateString, MaxLength } from 'class-validator';
-import { Gender } from '../entities/user.entity.js';
+import {
+  IsString,
+  IsOptional,
+  IsEnum,
+  IsDateString,
+  MaxLength,
+} from 'class-validator';
+import { Gender } from '../domain/user.enums.js';
 
 export class UpdateProfileDto {
   @ApiPropertyOptional({ description: 'Họ và tên' })

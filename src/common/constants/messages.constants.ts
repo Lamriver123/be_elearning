@@ -1,7 +1,8 @@
 export const AUTH_MESSAGES = {
   USERNAME_EXISTS: 'Tên đăng nhập đã tồn tại',
   EMAIL_EXISTS: 'Email đã được sử dụng',
-  REGISTER_SUCCESS: 'Đăng ký thành công. Vui lòng kiểm tra email để nhận mã OTP.',
+  REGISTER_SUCCESS:
+    'Đăng ký thành công. Vui lòng kiểm tra email để nhận mã OTP.',
   EMAIL_NOT_FOUND: 'Email không tồn tại',
   ACCOUNT_ACTIVE: 'Tài khoản đã được kích hoạt',
   OTP_MISSING: 'Không có mã OTP. Vui lòng yêu cầu gửi lại.',
@@ -16,11 +17,12 @@ export const AUTH_MESSAGES = {
   REFRESH_EXPIRED: 'Refresh token không hợp lệ hoặc đã hết hạn',
   LOGOUT_SUCCESS: 'Đăng xuất thành công',
   EMAIL_NOT_FOUND_FORGOT: 'Email không tồn tại trong hệ thống',
-  ACCOUNT_INACTIVE_FORGOT: 'Tài khoản chưa được kích hoạt. Vui lòng xác thực OTP trước.',
+  ACCOUNT_INACTIVE_FORGOT:
+    'Tài khoản chưa được kích hoạt. Vui lòng xác thực OTP trước.',
   FORGOT_PASSWORD_SUCCESS: 'Mã OTP đã được gửi đến email của bạn.',
   NO_RESET_REQUEST: 'Không có yêu cầu đặt lại mật khẩu. Vui lòng yêu cầu lại.',
   RESET_SUCCESS: 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại.',
-  USER_NOT_FOUND: 'Người dùng không tồn tại'
+  USER_NOT_FOUND: 'Người dùng không tồn tại',
 } as const;
 
 export const CLASS_MESSAGES = {
@@ -45,7 +47,7 @@ export const CLASS_MESSAGES = {
   STUDENT_NOT_FOUND_EMAIL: 'Không tìm thấy học sinh với email này',
   INVITE_SUCCESS: 'Đã gửi lời mời tham gia lớp tới học sinh',
   INVITE_NOT_FOUND: 'Không tìm thấy lời mời tham gia lớp hợp lệ',
-  ACCEPT_INVITE_SUCCESS: 'Bạn đã tham gia lớp học thành công'
+  ACCEPT_INVITE_SUCCESS: 'Bạn đã tham gia lớp học thành công',
 } as const;
 
 export const EXAM_MESSAGES = {
@@ -55,7 +57,8 @@ export const EXAM_MESSAGES = {
   NOT_FOUND: 'Không tìm thấy đề thi',
   PUBLISH_SUCCESS: 'Xuất bản đề thi thành công',
   ONLY_DRAFT_CAN_BE_DELETED: 'Chỉ có thể xóa đề thi ở trạng thái nháp (DRAFT)',
-  ONLY_DRAFT_CAN_BE_UPDATED: 'Chỉ có thể cập nhật đề thi ở trạng thái nháp (DRAFT)',
+  ONLY_DRAFT_CAN_BE_UPDATED:
+    'Chỉ có thể cập nhật đề thi ở trạng thái nháp (DRAFT)',
   ALREADY_PUBLISHED: 'Đề thi đã được xuất bản',
   ASSIGN_SUCCESS: 'Giao đề thi cho lớp thành công',
   NOT_FOUND_IN_CLASS: 'Đề thi không tồn tại trong lớp này',

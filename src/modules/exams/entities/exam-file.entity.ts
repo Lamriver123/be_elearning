@@ -16,15 +16,24 @@ export class ExamFile {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @ManyToOne(() => Exam, (exam) => exam.files, { onDelete: 'CASCADE', nullable: true })
+  @ManyToOne(() => Exam, (exam) => exam.files, {
+    onDelete: 'CASCADE',
+    nullable: true,
+  })
   @JoinColumn({ name: 'exam_id' })
   exam: Exam;
 
-  @ManyToOne(() => ExamSection, (section) => section.files, { onDelete: 'CASCADE', nullable: true })
+  @ManyToOne(() => ExamSection, (section) => section.files, {
+    onDelete: 'CASCADE',
+    nullable: true,
+  })
   @JoinColumn({ name: 'section_id' })
   section: ExamSection;
 
-  @ManyToOne(() => Question, (question) => question.files, { onDelete: 'CASCADE', nullable: true })
+  @ManyToOne(() => Question, (question) => question.files, {
+    onDelete: 'CASCADE',
+    nullable: true,
+  })
   @JoinColumn({ name: 'question_id' })
   question: Question;
 

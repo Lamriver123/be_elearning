@@ -15,11 +15,11 @@ export class EnvironmentVariables {
   @Type(() => Number)
   @IsOptional()
   PORT: number = 3000;
-  
+
   @IsString()
   @IsOptional()
   CORS_ORIGIN: string = 'http://localhost:5173';
-  
+
   @IsString()
   @IsOptional()
   NODE_ENV: string = 'development';

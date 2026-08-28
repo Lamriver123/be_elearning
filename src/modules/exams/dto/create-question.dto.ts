@@ -1,4 +1,11 @@
-import { IsString, IsEnum, IsOptional, IsNumber, ValidateNested, IsArray } from 'class-validator';
+import {
+  IsString,
+  IsEnum,
+  IsOptional,
+  IsNumber,
+  ValidateNested,
+  IsArray,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { QuestionType } from '../entities/exam.enums.js';
@@ -28,7 +35,10 @@ export class CreateQuestionDto {
   @IsNumber()
   orderIndex?: number;
 
-  @ApiPropertyOptional({ type: [CreateOptionDto], description: 'Danh sách các lựa chọn (cho câu trắc nghiệm)' })
+  @ApiPropertyOptional({
+    type: [CreateOptionDto],
+    description: 'Danh sách các lựa chọn (cho câu trắc nghiệm)',
+  })
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })

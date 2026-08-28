@@ -13,7 +13,7 @@ export class AppService {
     try {
       await this.dataSource.query('SELECT 1');
       return { status: 'ok', db: 'connected' };
-    } catch (error) {
+    } catch {
       return { status: 'error', db: 'disconnected' };
     }
   }

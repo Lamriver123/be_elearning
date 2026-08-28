@@ -12,7 +12,10 @@ export class CreateSectionDto {
   @IsString()
   instructions?: string;
 
-  @ApiPropertyOptional({ enum: SkillType, description: 'Loại kỹ năng của phần này' })
+  @ApiPropertyOptional({
+    enum: SkillType,
+    description: 'Loại kỹ năng của phần này',
+  })
   @IsOptional()
   @IsEnum(SkillType)
   skillType?: SkillType;
