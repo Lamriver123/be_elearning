@@ -20,6 +20,7 @@ import { MemberStatus } from '../domain/member-status.js';
 
 const TEACHER_ROLE = 'TEACHER';
 const STUDENT_ROLE = 'STUDENT';
+const INVITABLE_STUDENT_SEARCH_LIMIT = 8;
 
 type CreateClassInput = {
   name: string;
@@ -279,6 +280,34 @@ export class ClassesUseCases {
     return { message: CLASS_MESSAGES.INVITE_SUCCESS };
   }
 
+  async cancelInvitation(
+    teacherId: string,
+    classId: string,
+    studentId: string,
+  ) {
+    await this.getOwnedClassOrThrow(
+      teacherId,
+      classId,
+      CLASS_MESSAGES.TEACHER_ONLY_INVITE,
+    );
+
+    const member = await this.classesRepository.findMemberByClassAndStudent(
+      classId,
+      studentId,
+    );
+
+    if (!member) {
+      throw new NotFoundException(CLASS_MESSAGES.INVITE_NOT_FOUND);
+    }
+
+    if (member.status !== MemberStatus.INVITED) {
+      throw new BadRequestException(CLASS_MESSAGES.INVITE_ALREADY_RESPONDED);
+    }
+
+    await this.classesRepository.deleteMember(member.id);
+    return { message: CLASS_MESSAGES.INVITE_CANCEL_SUCCESS };
+  }
+
   async acceptInvite(studentId: string, classId: string) {
     const member = await this.classesRepository.findMemberByClassAndStudent(
       classId,
@@ -323,6 +352,71 @@ export class ClassesUseCases {
     return [];
   }
 
+  async getClassDetailByRole(userId: string, role: string, classId: string) {
+    const classInfo =
+      await this.classesRepository.findClassByIdWithTeacher(classId);
+
+    if (!classInfo) {
+      throw new NotFoundException(CLASS_MESSAGES.NOT_FOUND);
+    }
+
+    if (role === TEACHER_ROLE) {
+      if (classInfo.teacher?.id !== userId) {
+        throw new ForbiddenException(CLASS_MESSAGES.TEACHER_ONLY_UPDATE);
+      }
+
+      const studentsCount = await this.classesRepository.countApprovedMembers(
+        classInfo.id,
+      );
+
+      return {
+        id: classInfo.id,
+        name: classInfo.name,
+        description: classInfo.description,
+        poster: classInfo.poster,
+        inviteCode: classInfo.inviteCode,
+        status: classInfo.status,
+        createdAt: classInfo.createdAt,
+        teacherName: classInfo.teacher?.fullName,
+        teacherEmail: classInfo.teacher?.email,
+        studentsCount,
+      };
+    }
+
+    if (role === STUDENT_ROLE) {
+      const membership =
+        await this.classesRepository.findMemberByClassAndStudent(
+          classInfo.id,
+          userId,
+        );
+
+      if (!membership) {
+        throw new ForbiddenException(CLASS_MESSAGES.STUDENT_NOT_IN_CLASS);
+      }
+
+      const studentsCount = await this.classesRepository.countApprovedMembers(
+        classInfo.id,
+      );
+
+      return {
+        id: classInfo.id,
+        name: classInfo.name,
+        description: classInfo.description,
+        poster: classInfo.poster,
+        inviteCode: classInfo.inviteCode,
+        status: classInfo.status,
+        createdAt: classInfo.createdAt,
+        teacherName: classInfo.teacher?.fullName,
+        teacherEmail: classInfo.teacher?.email,
+        joinedAt: membership.joinedAt,
+        memberStatus: membership.status,
+        studentsCount,
+      };
+    }
+
+    throw new ForbiddenException(CLASS_MESSAGES.ROLE_NOT_ALLOWED);
+  }
+
   async getClassMembers(teacherId: string, classId: string) {
     await this.getOwnedClassOrThrow(
       teacherId,
@@ -351,6 +445,39 @@ export class ClassesUseCases {
           }
         : null,
     }));
+  }
+
+  async searchInvitableStudents(
+    teacherId: string,
+    classId: string,
+    searchQuery?: string,
+  ) {
+    await this.getOwnedClassOrThrow(
+      teacherId,
+      classId,
+      CLASS_MESSAGES.TEACHER_ONLY_INVITE,
+    );
+
+    const query = searchQuery?.trim() ?? '';
+    if (query.length < 2) {
+      return [];
+    }
+
+    const students = await this.classesRepository.searchStudentsNotInClass(
+      classId,
+      query,
+      INVITABLE_STUDENT_SEARCH_LIMIT,
+    );
+
+    return students
+      .filter((student) => student.role === STUDENT_ROLE)
+      .map((student) => ({
+        id: student.id,
+        fullName: student.fullName,
+        userName: student.userName,
+        email: student.email,
+        avatar: student.avatar,
+      }));
   }
 
   private async getOwnedClassOrThrow(

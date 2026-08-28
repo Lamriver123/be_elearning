@@ -47,7 +47,11 @@ export const CLASS_MESSAGES = {
   STUDENT_NOT_FOUND_EMAIL: 'Không tìm thấy học sinh với email này',
   INVITE_SUCCESS: 'Đã gửi lời mời tham gia lớp tới học sinh',
   INVITE_NOT_FOUND: 'Không tìm thấy lời mời tham gia lớp hợp lệ',
+  INVITE_ALREADY_RESPONDED: 'Học sinh đã phản hồi lời mời này',
+  INVITE_CANCEL_SUCCESS: 'Đã hủy lời mời tham gia lớp',
   ACCEPT_INVITE_SUCCESS: 'Bạn đã tham gia lớp học thành công',
+  STUDENT_NOT_IN_CLASS: 'Bạn không thuộc lớp học này',
+  ROLE_NOT_ALLOWED: 'Bạn không có quyền xem lớp học này',
 } as const;
 
 export const EXAM_MESSAGES = {

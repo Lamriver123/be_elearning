@@ -77,6 +77,11 @@ export interface ClassesRepositoryPort {
   listClassesByTeacher(teacherId: string): Promise<ClassRecord[]>;
   listMembershipsByStudent(studentId: string): Promise<ClassMemberRecord[]>;
   listMembersByClass(classId: string): Promise<ClassMemberRecord[]>;
+  searchStudentsNotInClass(
+    classId: string,
+    query: string,
+    limit: number,
+  ): Promise<ClassUserRecord[]>;
   countApprovedMembers(classId: string): Promise<number>;
   inviteCodeExists(inviteCode: string): Promise<boolean>;
 }

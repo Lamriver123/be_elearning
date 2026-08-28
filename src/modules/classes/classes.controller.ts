@@ -4,6 +4,7 @@ import {
   Body,
   Patch,
   Param,
+  Query,
   Get,
   Delete,
   UseGuards,
@@ -18,6 +19,7 @@ import { CreateClassDto } from './dto/create-class.dto.js';
 import { UpdateClassDto } from './dto/update-class.dto.js';
 import { ApproveMemberDto } from './dto/approve-member.dto.js';
 import { InviteMemberDto } from './dto/invite-member.dto.js';
+import { SearchClassStudentsDto } from './dto/search-class-students.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -222,6 +224,26 @@ export class ClassesController {
     );
   }
 
+  @Delete(':classId/invitations/:studentId')
+  @Roles(Role.TEACHER)
+  @ApiOperation({
+    summary: 'Hủy lời mời tham gia lớp khi học sinh chưa phản hồi',
+  })
+  @ApiResponse({ status: 200, description: 'Đã hủy lời mời tham gia lớp' })
+  @ApiResponse({ status: 400, description: 'Học sinh đã phản hồi lời mời' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lời mời' })
+  cancelInvitation(
+    @Req() req: AuthenticatedRequest,
+    @Param('classId') classId: string,
+    @Param('studentId') studentId: string,
+  ) {
+    return this.classesUseCases.cancelInvitation(
+      req.user.id,
+      classId,
+      studentId,
+    );
+  }
+
   @Post(':classId/accept-invite')
   @Roles(Role.STUDENT)
   @ApiOperation({ summary: 'Học sinh xác nhận lời mời tham gia lớp' })
@@ -238,6 +260,42 @@ export class ClassesController {
   @ApiResponse({ status: 200, description: 'Danh sách lớp học' })
   getMyClasses(@Req() req: AuthenticatedRequest) {
     return this.classesUseCases.getClassesByRole(req.user.id, req.user.role);
+  }
+
+  @Get(':classId/invitable-students')
+  @Roles(Role.TEACHER)
+  @ApiOperation({
+    summary: 'Tìm học sinh có thể mời vào lớp theo email hoặc user name',
+  })
+  @ApiResponse({ status: 200, description: 'Danh sách học sinh có thể mời' })
+  searchInvitableStudents(
+    @Req() req: AuthenticatedRequest,
+    @Param('classId') classId: string,
+    @Query() query: SearchClassStudentsDto,
+  ) {
+    return this.classesUseCases.searchInvitableStudents(
+      req.user.id,
+      classId,
+      query.q,
+    );
+  }
+
+  @Get(':classId')
+  @ApiOperation({
+    summary: 'Lấy thông tin chi tiết lớp học theo quyền hiện tại',
+  })
+  @ApiResponse({ status: 200, description: 'Thông tin chi tiết lớp học' })
+  @ApiResponse({ status: 403, description: 'Không có quyền xem lớp học' })
+  @ApiResponse({ status: 404, description: 'Không tìm thấy lớp học' })
+  getClassDetail(
+    @Req() req: AuthenticatedRequest,
+    @Param('classId') classId: string,
+  ) {
+    return this.classesUseCases.getClassDetailByRole(
+      req.user.id,
+      req.user.role,
+      classId,
+    );
   }
 
   @Get(':classId/members')

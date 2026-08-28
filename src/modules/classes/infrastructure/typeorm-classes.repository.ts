@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../../users/entities/user.entity.js';
+import { Role } from '../../users/domain/user.enums.js';
 import { Class } from '../entities/class.entity.js';
 import { ClassMember } from '../entities/class-member.entity.js';
 import {
@@ -69,7 +70,7 @@ export class TypeOrmClassesRepository implements ClassesRepositoryPort {
   ): Promise<ClassMemberRecord | null> {
     const member = await this.classMembersRepository.findOne({
       where: { classInfo: { id: classId }, student: { id: studentId } },
-      relations: { classInfo: true, student: true },
+      relations: { classInfo: { teacher: true }, student: true },
     });
 
     return member ? this.toMemberRecord(member) : null;
@@ -199,6 +200,38 @@ export class TypeOrmClassesRepository implements ClassesRepositoryPort {
     });
 
     return members.map((member) => this.toMemberRecord(member));
+  }
+
+  async searchStudentsNotInClass(
+    classId: string,
+    query: string,
+    limit: number,
+  ): Promise<ClassUserRecord[]> {
+    const escapedQuery = this.escapeLikePattern(query.toLowerCase());
+    const searchTerm = `%${escapedQuery}%`;
+    const students = await this.usersRepository
+      .createQueryBuilder('student')
+      .leftJoin(
+        ClassMember,
+        'member',
+        'member.student_id = student.id AND member.class_id = :classId',
+        { classId },
+      )
+      .where('student.role = :role', { role: Role.STUDENT })
+      .andWhere(
+        `(LOWER(student.email) LIKE :searchTerm ESCAPE '\\' OR LOWER(student."userName") LIKE :searchTerm ESCAPE '\\')`,
+        { searchTerm },
+      )
+      .andWhere('member.id IS NULL')
+      .orderBy('student.fullName', 'ASC')
+      .take(limit)
+      .getMany();
+
+    return students.map((student) => this.toUserRecord(student));
+  }
+
+  private escapeLikePattern(value: string): string {
+    return value.replace(/[\\%_]/g, '\\$&');
   }
 
   async countApprovedMembers(classId: string): Promise<number> {
