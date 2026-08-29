@@ -23,6 +23,10 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   NODE_ENV: string = 'development';
+
+  @IsString()
+  @IsOptional()
+  GEMINI_API_KEY?: string;
 }
 
 export function validate(config: Record<string, unknown>) {
