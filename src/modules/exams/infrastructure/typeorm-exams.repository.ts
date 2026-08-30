@@ -66,6 +66,10 @@ type ExamSubmissionRow = {
   studentName: string;
   studentEmail: string;
   totalScore: string | number | null;
+  maxScore: string | number | null;
+  answerCount: string | number | null;
+  manualAnswerCount: string | number | null;
+  pendingManualCount: string | number | null;
   submittedAt: Date | string | null;
 };
 
@@ -957,9 +961,7 @@ export class TypeOrmExamsRepository implements ExamsRepositoryPort {
 
       if (answer) {
         answer.score = grade.score;
-        if (grade.teacherComment) {
-          answer.teacherComment = grade.teacherComment;
-        }
+        answer.teacherComment = grade.teacherComment ?? '';
         await this.studentAnswerRepository.save(answer);
       }
     }
@@ -983,20 +985,42 @@ export class TypeOrmExamsRepository implements ExamsRepositoryPort {
     const submissions = await this.studentAnswerRepository
       .createQueryBuilder('sa')
       .leftJoinAndSelect('sa.student', 'student')
+      .leftJoin('sa.question', 'question')
       .select('student.id', 'studentId')
       .addSelect('student.fullName', 'studentName')
       .addSelect('student.email', 'studentEmail')
       .addSelect('SUM(sa.score)', 'totalScore')
+      .addSelect('COALESCE(SUM(question.points), 0)', 'maxScore')
+      .addSelect('COUNT(sa.id)', 'answerCount')
+      .addSelect(
+        'SUM(CASE WHEN sa.is_auto_graded = false THEN 1 ELSE 0 END)',
+        'manualAnswerCount',
+      )
+      .addSelect(
+        'SUM(CASE WHEN sa.is_auto_graded = false AND sa.teacher_comment IS NULL THEN 1 ELSE 0 END)',
+        'pendingManualCount',
+      )
       .addSelect('MAX(sa.submitted_at)', 'submittedAt')
-      // Đếm số câu tự luận / nói chưa có nhận xét / chưa chấm điểm (score = 0 và ko phải autoGrade)
-      // Nhưng để đơn giản, ta chỉ trả về danh sách nộp
       .where('sa.examClass.id = :examClassId', { examClassId: examClass.id })
       .groupBy('student.id')
       .addGroupBy('student.fullName')
       .addGroupBy('student.email')
       .getRawMany<ExamSubmissionRow>();
 
-    return submissions;
+    return submissions.map((submission) => {
+      const pendingManualCount = Number(submission.pendingManualCount ?? 0);
+      const manualAnswerCount = Number(submission.manualAnswerCount ?? 0);
+
+      return {
+        ...submission,
+        totalScore: Number(submission.totalScore ?? 0),
+        maxScore: Number(submission.maxScore ?? 0),
+        answerCount: Number(submission.answerCount ?? 0),
+        manualAnswerCount,
+        pendingManualCount,
+        status: pendingManualCount > 0 ? 'SUBMITTED' : 'GRADED',
+      };
+    });
   }
 
   async getExamResult(classId: string, examId: string, studentId: string) {
